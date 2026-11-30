@@ -6,7 +6,7 @@
 try {
   var light = localStorage.getItem('kiro-theme-v2') === 'light'
   document.documentElement.dataset.theme = light ? 'light' : 'dark'
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#FFF4E8' : '#080B1C')
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#FFF4E8' : '#06081A')
 } catch {
   document.documentElement.dataset.theme = 'dark'
 }

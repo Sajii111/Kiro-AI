@@ -21,10 +21,10 @@ export default function GuestBanner() {
   return (
     // opaque, because from tablet width up it stays in view under the top bar while the page scrolls beneath it;
     // a labelled region, so it is a landmark that screen-reader users can jump to
-    <section aria-label={t("Guest session notice")} className="z-30 border-b border-ink/10 bg-[color-mix(in_srgb,var(--accent2)_25%,var(--paper))] text-xs sm:text-sm md:sticky md:top-16">
+    <section aria-label={t("Guest session notice")} className="z-30 border-y border-[color-mix(in_srgb,var(--accent2)_30%,transparent)] bg-[color-mix(in_srgb,var(--accent2)_9%,var(--paper))] text-xs sm:text-sm md:sticky md:top-[4.5rem]">
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-0.5 px-5 py-2 md:px-8">
         <p className="min-w-0 flex-1 basis-72">
-          <Icon name="clock" size={15} className="-mt-0.5 mr-2 inline" />
+          <Icon name="clock" size={15} className="-mt-0.5 mr-2 inline text-gold-ink" />
           <strong className="font-medium">{t("Guest session.")}</strong>{' '}
           <span className="text-ink/80">{t('Nothing here is saved. It ends in {time}.', { time: formatCountdown(session.expiresAt - now) })}</span>
         </p>

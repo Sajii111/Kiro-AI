@@ -4,7 +4,7 @@ export type Theme = 'light' | 'dark'
 // default (light) is not stuck on it; and nothing is saved until someone actually picks a theme.
 const KEY = 'kiro-theme-v2'
 
-export const THEME_COLOR: Record<Theme, string> = { dark: '#080B1C', light: '#FFF4E8' }
+export const THEME_COLOR: Record<Theme, string> = { dark: '#06081A', light: '#FFF4E8' }
 
 export function getInitialTheme(): Theme {
   try {

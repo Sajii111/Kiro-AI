@@ -64,10 +64,22 @@ type Props = {
   film?: boolean
   /** the palm lines answer the pointer: hover or tap one to light it up and read its name */
   interactive?: boolean
+  /** how lit each palm line is from outside (0..1 per line id), read every frame: the hero's "hold to read" */
+  lit?: () => Partial<Record<string, number>>
+  /** filled every frame with the hand's world matrix, so other layers (the film's star dust) can sit on it */
+  matrixOut?: THREE.Matrix4
+  /** called every frame with where each palm line ends on the screen (CSS px), by line id */
+  endsOut?: (ends: Record<string, { x: number; y: number; z: number }>) => void
+  /** which end of each palm line endsOut reports (default: the last point) */
+  endAt?: Partial<Record<string, 'first' | 'last'>>
+  /** with `lit`: how bright an unlit palm line rests (0..1 of its full brightness), so lighting it has something to reveal */
+  restDim?: number
 }
 
 type Item = {
   material: THREE.ShaderMaterial
+  /** the opacity the line was built with */
+  base: number
   t0: number
   dur: number
   a: number
@@ -179,7 +191,7 @@ function build(
     mesh.frustumCulled = false
     root.add(mesh)
     disposables.push(geometry, material)
-    items.push({ material, t0, dur, a, b, lineId: stroke.kind === 'line' ? stroke.id : undefined })
+    items.push({ material, base: material.uniforms.uOpacity.value, t0, dur, a, b, lineId: stroke.kind === 'line' ? stroke.id : undefined })
   }
 
   // rising particles, scattered along the palm lines and the outline
@@ -276,6 +288,11 @@ export default function Hand({
   fog = [28, 62],
   film = false,
   interactive = false,
+  lit,
+  matrixOut,
+  endsOut,
+  endAt,
+  restDim,
 }: Props) {
   const group = useRef<THREE.Group>(null)
   const built = useMemo(
@@ -381,11 +398,38 @@ export default function Hand({
         if (world.hit.startsWith('hand:')) world.hit = ''
       }
       const k = 1 - Math.exp(-10 * dt)
+      const outside = lit?.()
       built.glints.forEach((gl, i) => {
-        look.lit[i] += ((i === shown ? 1 : 0) - look.lit[i]) * k
+        const want = Math.max(i === shown ? 1 : 0, outside?.[gl.lineId] ?? 0)
+        look.lit[i] += (want - look.lit[i]) * k
         gl.mesh.visible = look.lit[i] > 0.01
         gl.material.uniforms.uOpacity.value = 0.95 * look.lit[i] * opacity
       })
+      // unlit lines rest as faint creases and come up to full as they are lit
+      if (restDim !== undefined) {
+        for (const it of built.items) {
+          if (!it.lineId) continue
+          const gi = built.glints.findIndex((gl) => gl.lineId === it.lineId)
+          const l = gi >= 0 ? look.lit[gi] : 1
+          it.material.uniforms.uOpacity.value = it.base * (restDim + (1 - restDim) * Math.min(1, l))
+        }
+      }
+    }
+  })
+
+  // hand the hand's placement to whoever asked for it
+  useFrame((state) => {
+    const g = group.current
+    if (!g || (!matrixOut && !endsOut)) return
+    g.updateWorldMatrix(true, false)
+    if (matrixOut) matrixOut.copy(g.matrixWorld)
+    if (endsOut && built.glints.length) {
+      const out: Record<string, { x: number; y: number; z: number }> = {}
+      for (const gl of built.glints) {
+        look.v.copy(endAt?.[gl.lineId] === 'first' ? gl.poly[0] : gl.poly[gl.poly.length - 1]).applyMatrix4(g.matrixWorld).project(state.camera)
+        out[gl.lineId] = { x: (look.v.x * 0.5 + 0.5) * state.size.width, y: (-look.v.y * 0.5 + 0.5) * state.size.height, z: look.v.z }
+      }
+      endsOut(out)
     }
   })
 

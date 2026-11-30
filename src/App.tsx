@@ -7,7 +7,6 @@ import Cosmos from './components/Cosmos'
 import Cursor from './components/Cursor'
 import RouteStage from './components/RouteStage'
 import SparkleTrail from './components/SparkleTrail'
-import SoundToggle from './components/SoundToggle'
 import { ToastProvider } from './components/ui/Toast'
 import Landing from './pages/Landing'
 import NotBuilt from './pages/NotBuilt'
@@ -32,12 +31,12 @@ const LockSetup = lazy(() => import('./app/palm/LockSetup'))
 const SecurityPage = lazy(() => import('./app/palm/SecurityPage'))
 const PalmLab = lazy(() => import('./app/palm/PalmLab'))
 
-/** The custom cursor and the floating sound button belong to the landing page only; the app stays plain and calm. */
+/** The custom cursor and the gold sparkle trail belong to the landing page only; the app stays plain and calm. */
 function LandingExtras({ landing }: { landing: boolean }) {
   return landing ? (
     <>
       <Cursor />
-      <SoundToggle />
+      <SparkleTrail />
     </>
   ) : null
 }
@@ -49,9 +48,9 @@ export default function App() {
         <ToastProvider>
           <DataProvider>
             <BrowserRouter>
-              {/* the starry sky and the sparkle trail belong to every page */}
+              {/* the night ground and a faint film grain belong to every page */}
               <Cosmos />
-              <SparkleTrail />
+              <div className="grain" aria-hidden="true" />
               {/* pages change behind a short veil (components/RouteStage.tsx); `shown` is the page on screen */}
               <RouteStage>
                 {(shown) => (

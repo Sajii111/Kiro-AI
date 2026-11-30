@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { PROFILE_LOCKED_EVENT } from '../api/errors'
 import { BRAND } from '../brand'
@@ -160,6 +160,66 @@ function AccountMenu() {
   )
 }
 
+/**
+ * A row of links with one soft pill that slides to the active link (and follows the pointer while it hovers), so moving
+ * between pages feels like one control rather than a set of separate buttons.
+ */
+function SlidingNav({ items, label, children }: { items: NavItem[]; label: string; children?: ReactNode }) {
+  const row = useRef<HTMLDivElement>(null)
+  const [pill, setPill] = useState<{ x: number; w: number; on: boolean }>({ x: 0, w: 0, on: false })
+  const [hover, setHover] = useState<{ x: number; w: number } | null>(null)
+  const location = useLocation()
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = row.current?.querySelector<HTMLElement>('a[aria-current="page"]')
+      if (!el || !row.current || el.offsetParent === null) return setPill((p) => ({ ...p, on: false }))
+      setPill({ x: el.offsetLeft, w: el.offsetWidth, on: true })
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    if (row.current) ro.observe(row.current)
+    void document.fonts.ready.then(place)
+    return () => ro.disconnect()
+  }, [location.pathname, items.length])
+  return (
+    <nav className="relative hidden min-w-0 lg:block" aria-label={label}>
+      <div
+        ref={row}
+        className="relative flex items-center gap-0.5 rounded-full border border-ink/10 bg-surface/60 p-1 backdrop-blur-md"
+        onMouseLeave={() => setHover(null)}
+      >
+        {hover && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1 bottom-1 rounded-full bg-ink/[0.06] transition-[transform,width] duration-300 ease-[var(--ease-out-expo)]"
+            style={{ transform: `translateX(${hover.x}px)`, width: hover.w, left: 0 }}
+          />
+        )}
+        <span
+          aria-hidden="true"
+          className={`absolute top-1 bottom-1 rounded-full bg-ink shadow-[0_8px_24px_-12px_var(--accent)] transition-[transform,width,opacity] duration-500 ease-[var(--ease-out-expo)] ${pill.on ? 'opacity-100' : 'opacity-0'}`}
+          style={{ transform: `translateX(${pill.x}px)`, width: pill.w, left: 0 }}
+        />
+        {items.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onMouseEnter={(e) => setHover({ x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth })}
+            className={({ isActive }) =>
+              `${item.xlOnly ? 'hidden xl:inline-flex' : 'inline-flex'} relative z-[1] items-center gap-2 whitespace-nowrap rounded-full ${lang === 'en' ? 'px-4' : 'px-3'} py-2 text-[0.86rem] transition-colors duration-300 ${isActive ? 'text-paper' : 'text-ink/70 hover:text-ink'}`
+            }
+          >
+            {lang === 'en' && <Icon name={item.icon} size={15} className="hidden 2xl:block" />}
+            {lang === 'en' ? item.label : item.menu ?? item.label}
+          </NavLink>
+        ))}
+      </div>
+      {children}
+    </nav>
+  )
+}
+
 export default function AppShell() {
   const { theme, toggleTheme } = useUi()
   const { session } = useSession()
@@ -188,28 +248,15 @@ export default function AppShell() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         {t("Skip to content")}
       </a>
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-5 md:px-8">
+      <header className="sticky top-0 z-40 bg-gradient-to-b from-paper/90 via-paper/70 to-transparent backdrop-blur-[6px]">
+        <div className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center gap-3 px-5 md:px-8">
           {/* the logo leads back to the front page; the Dashboard link next to it leads home inside the app */}
           <Link to="/" aria-label={t("{name} home page", { name: BRAND.name })} title={t("Back to the front page")}>
             <Logo />
           </Link>
-          <nav className="ml-3 hidden min-w-0 items-center gap-1 lg:flex" aria-label={t("App")}>
-            {wide.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `${item.xlOnly ? 'hidden xl:inline-flex' : 'inline-flex'} items-center gap-2 whitespace-nowrap rounded-full ${lang === 'en' ? 'px-4' : 'px-3'} py-2 text-sm transition-colors ${isActive ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-ink/5 hover:text-ink'}`
-                }
-              >
-                {/* Sinhala and Tamil labels are longer, so the menu drops its icons there to stay on one line */}
-                {lang === 'en' && <Icon name={item.icon} size={16} className="hidden 2xl:block" />}
-                {lang === 'en' ? item.label : item.menu ?? item.label}
-              </NavLink>
-            ))}
-          </nav>
+          <div className="ml-4">
+            <SlidingNav items={wide} label={t("App")} />
+          </div>
           <div className="ml-auto flex items-center gap-2">
             <ProfileSwitcher />
             <div className="hidden xl:block">
@@ -232,13 +279,13 @@ export default function AppShell() {
 
       <footer className="mx-auto hidden w-full max-w-7xl px-8 pb-24 text-xs text-muted md:block lg:pb-8">{DISCLAIMER_SHORT}</footer>
 
-      <nav aria-label={t("App")} className="fixed inset-x-0 bottom-0 z-40 grid border-t border-ink/10 bg-paper/90 backdrop-blur-md lg:hidden" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
+      <nav aria-label={t("App")} className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid rounded-[1.4rem] border border-ink/12 bg-paper/85 p-1 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl lg:hidden" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
         {nav.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
-            className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[11px] ${isActive ? 'font-medium text-accent-ink' : 'text-ink/70'}`}
+            className={({ isActive }) => `flex flex-col items-center gap-1 rounded-[1.1rem] py-2 text-[11px] transition-colors duration-300 ${isActive ? 'bg-ink/[0.08] font-medium text-accent-ink' : 'text-ink/70'}`}
           >
             <Icon name={item.icon} size={20} />
             <span className="sr-only">{item.label}</span>

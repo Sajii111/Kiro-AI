@@ -12,9 +12,9 @@
   --color-accent: var(--accent);
   --color-accent2: var(--accent2);
   --color-soft: var(--soft);
-  /* deeper accent for small text, so it stays readable on the paper colour */
+  /* lighter accent for small text, so it stays readable on the paper colour */
   --color-accent-ink: var(--accent-ink);
-  /* keyboard focus: dark enough on the paper colour to be seen (3:1 or better) */
+  /* keyboard focus: clearly visible on the paper colour (3:1 or better) */
   --color-focus: var(--focus);
   /* text colour that sits on top of the accent colour */
   --color-on-accent: var(--on-accent);
@@ -23,64 +23,83 @@
   --color-uncertain: var(--uncertain);
   /* destructive actions and error text */
   --color-danger: var(--danger);
-}
-
-/* Fonts are plain values (self-hosted through Fontsource, see main.tsx). */
-@theme {
-  --font-display: "Fraunces Variable", Georgia, serif;
-  --font-body: "DM Sans Variable", system-ui, sans-serif;
+  /* the cool moonlight, used only for light that falls on things (the moon, the scan beam) */
+  --color-moon: var(--moon);
+  --color-gold-ink: var(--gold-ink);
+  --color-line: var(--line);
 }
 
 /*
- * Night Sky (dark) is the default theme: a deep midnight sky with violet nebula light and star-gold.
- * Golden Hour (light) is the same sky at dawn: warm cream and peach with lavender at the top, and deep indigo ink.
- * The --sky-* values paint the cosmos behind every page (see .cosmos below).
+ * Type. Fraunces is the display voice: light, soft-cornered, with its italic kept for the words that matter. DM Sans
+ * carries the interface and the reading. JetBrains Mono is only for things that are measured: scores, thresholds,
+ * counters, coordinates and times. All three are self-hosted (see main.tsx).
+ */
+@theme {
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-body: "DM Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --radius-3xl: 20px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Night Sky (dark) is the default: a deep midnight with violet nebula light and star-gold. Golden Hour (light) is the
+ * same sky at dawn: warm cream and peach with lavender at the top, and deep indigo ink.
+ * The --sky-* values paint the ground behind every page (see .cosmos below).
  */
 :root,
 [data-theme="dark"] {
-  --paper: #080B1C;
-  --surface: #121734;
-  --ink: #EEF0FF;
-  --muted: #A8B0D8;
-  --accent: #9F8CFF;
-  --accent2: #FFD27A;
-  --soft: #5FD0C4;
-  /* lighter violet for small text on the dark sky (9:1 or better) */
-  --accent-ink: #C4B8FF;
-  --focus: #C4B8FF;
-  --on-accent: #080B1C;
+  --paper: #06081A;
+  --surface: #0F1330;
+  --ink: #F1EFFF;
+  --muted: #AAB0D6;
+  --accent: #A391FF;
+  --accent2: #F4CB7D;
+  --soft: #63D2C6;
+  /* lighter violet for small text on the night sky (9:1) */
+  --accent-ink: #CBC0FF;
+  --gold-ink: #F6D592;
+  --focus: #CBC0FF;
+  --on-accent: #06081A;
   --detected: #7EE0A4;
-  --uncertain: #FFD27A;
+  --uncertain: #F4CB7D;
   --danger: #FF9D94;
+  --moon: #D9D4FF;
+  --line: color-mix(in srgb, #F1EFFF 12%, transparent);
   /* the sky */
-  --sky-top: #0B1033;
+  --sky-top: #0A0E2E;
   --sky-glow-a: #3B2A8F;
   --sky-glow-b: #0F5A6E;
   --sky-glow-c: #6A2C7A;
   --star: #FFFFFF;
   --star-warm: #FFE3A8;
-  /* the little star in the wordmark */
   --logo-star: #FFE3A8;
+  --grain-opacity: 0.06;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
   --paper: #FFF4E8;
   --surface: #FFFAF3;
-  --ink: #241B3F;
+  --ink: #221A3D;
   --muted: #62587D;
-  --accent: #FFB287;
-  --accent2: #FFD166;
-  --soft: #B7A8F5;
+  --accent: #FFA978;
+  --accent2: #F2B84B;
+  --soft: #A99AF2;
   /* deep enough for small text on the paper colour and on its own tints (5:1 or better) */
-  --accent-ink: #964214;
-  /* the peach accent is too pale to mark focus (1.6:1 on paper), so focus uses the deeper tone */
+  --accent-ink: #8F3E12;
+  --gold-ink: #8A5A06;
+  /* the peach accent is too pale to mark focus, so focus uses the deeper tone */
   --focus: #A24818;
-  --on-accent: #241B3F;
+  --on-accent: #221A3D;
   --detected: #3F8A5B;
   /* amber lines have to stand out from the hand under them: 3:1 or better against paper and cards */
   --uncertain: #B07800;
   --danger: #B3362C;
+  --moon: #5B4BB0;
+  --line: color-mix(in srgb, #221A3D 13%, transparent);
   /* the sky at dawn */
   --sky-top: #E9DEFF;
   --sky-glow-a: #FFC9A8;
@@ -89,30 +108,35 @@
   --star: #E58A2B;
   --star-warm: #F2A63C;
   --logo-star: #E0731A;
+  --grain-opacity: 0.045;
   color-scheme: light;
 }
 
 html {
   font-optical-sizing: auto;
   -webkit-text-size-adjust: 100%;
-  /* keeps the layout still when the intro gate locks and unlocks scrolling */
+  /* keeps the layout still when the preloader locks and unlocks scrolling */
   scrollbar-gutter: stable;
+  scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) var(--paper);
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--accent-ink);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 1.5px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -121,6 +145,33 @@ body {
 .focus-own:focus-visible {
   outline: none;
 }
+
+/* Taps act at once (no double-tap zoom wait) and draw no grey flash; the button's own press state is the feedback. */
+a, button, [role='button'], label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* A section reached from a link or the chapter rail stops clear of the fixed header. */
+main section[id] { scroll-margin-top: 5rem; }
+main section[id]:focus { outline: none; }
+
+/* Headings keep their lines even, so no single word is left on the last line. */
+h1, h2, h3 { text-wrap: balance; }
+
+/* Underlined links sit a little lower than the browser's default, so the line never cuts the letters. */
+a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+
+/* Measured values line up in columns. */
+.font-mono, .tabular { font-variant-numeric: tabular-nums slashed-zero; }
+
+/*
+ * Fraunces is set light and soft (its SOFT axis rounds the serifs a little). Italic words wobble a touch (WONK), which
+ * is where the hand-written, fortune-teller character comes through.
+ */
+.font-display { font-weight: 300; letter-spacing: -0.02em; font-variation-settings: "SOFT" 60, "WONK" 0; }
+.font-display .italic, .font-display em, .font-display.italic { font-variation-settings: "SOFT" 100, "WONK" 1; }
+
+/* The transitions.dev generation drawing (src/vendor/tdev-generation): star-gold dots on the night, deep amber at dawn */
+:root[data-theme="dark"] { --tig-line: #8C7FD6; --tig-strong: #F6D592; --tig-ink: rgba(241, 239, 255, 0.4); --gen-line: #8C7FD6; --gen-strong: #F6D592; --gen-ink: rgba(241, 239, 255, 0.28); --gen-surface: #0F1330; --gen-text: #F1EFFF; --gen-muted: #AAB0D6; }
+:root[data-theme="light"] { --tig-line: #C49A7A; --tig-strong: #8F3E12; --gen-line: #C49A7A; --gen-strong: #8F3E12; --gen-surface: #FFFAF3; --gen-text: #221A3D; --gen-muted: #62587D; }
 
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }
@@ -132,24 +183,24 @@ html.lenis, html.lenis body { height: auto; }
   position: fixed; top: 0; left: 0; z-index: 9999;
   pointer-events: none; opacity: 0; border-radius: 9999px;
 }
-.cursor-dot { width: 8px; height: 8px; background: var(--ink); }
+.cursor-dot { width: 6px; height: 6px; background: var(--gold-ink); }
 .cursor-ring {
-  width: 38px; height: 38px; border: 1.5px solid var(--ink);
-  transition: background-color 0.3s, border-color 0.3s;
+  width: 34px; height: 34px; border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  transition: background-color 0.3s, border-color 0.3s, width 0.3s, height 0.3s;
 }
 .cursor-ring.is-hover {
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   border-color: var(--accent);
 }
 html.has-cursor, html.has-cursor * { cursor: none !important; }
 /* Typing fields keep the normal text caret so they stay easy to use. */
 html.has-cursor input, html.has-cursor textarea, html.has-cursor [contenteditable="true"] { cursor: text !important; }
 
-/* A small word that rides along with the cursor ("Drag") */
+/* A small word that rides along with the cursor ("Hold") */
 .cursor-label {
   position: fixed; top: 0; left: 0; z-index: 10000;
   pointer-events: none; opacity: 0;
-  font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--font-body); font-size: 11.5px; font-weight: 500; letter-spacing: 0.01em;
   color: var(--ink); white-space: nowrap;
 }
 
@@ -163,115 +214,124 @@ html.has-cursor input, html.has-cursor textarea, html.has-cursor [contenteditabl
   border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
   box-shadow: 0 8px 28px -10px color-mix(in srgb, var(--accent) 70%, transparent);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 0.78rem; font-weight: 500; letter-spacing: 0.01em;
   color: var(--ink); white-space: nowrap; will-change: transform;
 }
 /* The pointer is over something in the 3D scene that can be dragged, and while it is being dragged */
 html.scene-over { cursor: grab; }
 
-/* The 3D scene is drawn only above the end of the landing page's "world" (Landing sets --scene-end, the distance from
-   the top of the window down to that edge). It fades into the plain sky there, so nothing of it shows behind the
-   privacy, FAQ and footer panels, and no frozen frame is left behind once the scene stops drawing. The mask only
-   exists while that edge is on or near the screen (Landing toggles html.scene-fading), so the rest of the time the
-   canvas is drawn without one. */
-html.scene-fading .scene-layer {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--scene-end, 9999px) - 14rem), transparent var(--scene-end, 9999px));
-  mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--scene-end, 9999px) - 14rem), transparent var(--scene-end, 9999px));
-}
 html.scene-grab, html.scene-grab * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 
 /* The four-point star used as a small ornament (a mask, so it takes the text colour and is invisible to screen readers) */
 :root {
   --spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z'/%3E%3C/svg%3E");
+  /* film grain, drawn once as an SVG turbulence tile */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Buttons and small labels used across the landing page and the app */
 @layer components {
+  /*
+   * The small measured label: a mono line in muted ink. It names data ("Score 0.82", "Step 3 of 6"), never sits as an
+   * eyebrow over a heading for decoration.
+   */
   .kicker {
-    display: inline-flex; align-items: center; gap: 0.65em;
-    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em;
-    text-transform: uppercase; color: var(--accent-ink);
+    display: inline-flex; align-items: center; gap: 0.6em;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
   }
   .kicker::before {
-    content: ''; flex: none; width: 0.85em; height: 0.85em; background: currentColor;
+    content: ''; flex: none; width: 0.8em; height: 0.8em; background: var(--accent2);
     -webkit-mask: var(--spark) center / contain no-repeat; mask: var(--spark) center / contain no-repeat;
   }
+  /*
+   * Buttons are pills. Hovering sweeps the accent in from the left (a clip-path, so it stays smooth) with the label on
+   * top, and a small star twinkles into the corner of a primary button.
+   */
   .btn {
-    position: relative;
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    border-radius: 9999px; padding: 0.85rem 1.5rem;
-    font-size: 0.9rem; font-weight: 500; line-height: 1; white-space: nowrap;
-    transition: background-color 0.3s, color 0.3s, border-color 0.3s, opacity 0.3s, box-shadow 0.3s;
+    position: relative; isolation: isolate; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+    border-radius: 9999px; padding: 0.9rem 1.5rem;
+    font-size: 0.9rem; font-weight: 500; letter-spacing: 0; line-height: 1; white-space: nowrap;
+    transition: color 0.45s var(--ease-out-expo), border-color 0.45s var(--ease-out-expo), opacity 0.3s, transform 0.2s;
   }
-  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+  .btn::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accent);
+    clip-path: inset(0 100% 0 0); transition: clip-path 0.55s var(--ease-out-expo);
+  }
+  .btn:hover::before { clip-path: inset(0 0 0 0); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
   /* a button that is not ready yet but still answers a click by saying what is missing */
   .btn[data-explain="true"] { pointer-events: auto; cursor: not-allowed; }
-  .btn-primary[data-explain="true"]:hover { background: var(--ink); color: var(--paper); box-shadow: none; }
-  .btn-primary[data-explain="true"]:hover::after { opacity: 0; }
-  .btn-primary {
-    background: var(--ink); color: var(--paper);
-    box-shadow: 0 10px 28px -16px color-mix(in srgb, var(--accent) 70%, transparent);
-  }
-  .btn-primary:hover {
-    background: var(--accent); color: var(--on-accent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 12px 38px -10px color-mix(in srgb, var(--accent) 85%, transparent);
-  }
-  /* a little star that twinkles into the corner of a primary button when it is hovered */
+  .btn[data-explain="true"]::before { display: none; }
+  .btn-primary { background: var(--ink); color: var(--paper); box-shadow: 0 10px 30px -16px color-mix(in srgb, var(--accent) 80%, transparent); }
   .btn-primary::after {
-    content: ''; position: absolute; right: 0.7rem; top: 0.28rem; width: 0.55rem; height: 0.55rem;
+    content: ''; position: absolute; right: 0.75rem; top: 0.3rem; width: 0.5rem; height: 0.5rem; z-index: 1;
     background: var(--accent2); pointer-events: none;
     -webkit-mask: var(--spark) center / contain no-repeat; mask: var(--spark) center / contain no-repeat;
     opacity: 0; transform: scale(0.2) rotate(-40deg);
-    transition: opacity 0.3s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+    transition: opacity 0.3s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.4);
   }
   .btn-primary:hover::after { opacity: 1; transform: scale(1) rotate(0deg); }
+  .btn-primary:hover { color: var(--on-accent); }
   .btn-ghost {
-    border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
-    background: color-mix(in srgb, var(--surface) 74%, transparent);
-    backdrop-filter: blur(8px);
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    background: color-mix(in srgb, var(--paper) 40%, transparent);
+    color: var(--ink);
   }
-  .btn-ghost:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--on-accent); }
   .btn-danger { background: var(--danger); color: var(--paper); }
-  .btn-danger:hover { background: color-mix(in srgb, var(--danger) 82%, var(--ink)); }
-  .btn-sm { padding: 0.6rem 1rem; font-size: 0.8rem; }
-  /* a card that holds content in the app screens: slightly see-through, so the sky shows faintly behind it */
+  .btn-danger::before { background: var(--ink); }
+  .btn-danger:hover { color: var(--paper); }
+  .btn-sm { padding: 0.62rem 0.95rem; font-size: 0.78rem; }
+  /* an arrow inside a button nudges forward on hover */
+  .btn .btn-arrow { display: inline-block; transition: transform 0.5s var(--ease-out-expo); }
+  .btn:hover .btn-arrow { transform: translateX(4px); }
+  /* a panel that holds content in the app screens: the sky shows faintly through it */
   .card {
-    border-radius: 1.5rem; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border-radius: var(--radius-2xl); border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
   }
+  /* an instrument frame: four corner ticks around a picture or a readout */
+  .ticks { position: relative; }
+  .ticks::before, .ticks::after {
+    content: ''; position: absolute; width: 10px; height: 10px; pointer-events: none;
+    border-color: color-mix(in srgb, var(--ink) 55%, transparent); border-style: solid;
+  }
+  .ticks::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+  .ticks::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+  /* the hairline rule between rows */
+  .rule { border-color: var(--line); }
+}
+
+/* Film grain over everything (very faint), so no surface reads as flat digital colour. */
+.grain {
+  position: fixed; inset: -50%; z-index: 9980; pointer-events: none;
+  background-image: var(--grain); opacity: var(--grain-opacity);
+  animation: grain-shift 1.2s steps(6) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
 }
 
 /*
- * Landing page only. The header floats over a moving 3D scene while the page scrolls beneath it, so it gets a
- * frosted band that fades out below itself: text scrolling underneath never meets the logo or the links.
- */
-.header-band { isolation: isolate; }
-.header-band::before {
-  content: ''; position: absolute; z-index: -1; pointer-events: none;
-  inset: 0 0 -1.5rem 0;
-  /* tinted with the top of the sky (not the page colour), so the band melts into the sky instead of reading as a bar */
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--sky-top) 86%, transparent), color-mix(in srgb, var(--sky-top) 70%, transparent) 62%, transparent);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
-  mask-image: linear-gradient(to bottom, #000 58%, transparent);
-}
-
-/*
- * The cosmos: a fixed sky behind every page (see components/Cosmos.tsx). The gradients are here, the stars are
- * drawn on a canvas on top of them. It sits at z-index -1, so all content paints in front of it.
+ * The ground behind every page (components/Cosmos.tsx): near-black with a very slow warm and cool light at the edges,
+ * and a sparse field of fine stars on a canvas. It sits at z-index -1, so all content paints in front of it.
  */
 .cosmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .cosmos-sky {
   position: absolute; inset: 0;
   background:
-    radial-gradient(60rem 40rem at 10% -10%, color-mix(in srgb, var(--sky-glow-a) 55%, transparent), transparent 70%),
-    radial-gradient(52rem 36rem at 94% 4%, color-mix(in srgb, var(--sky-glow-c) 40%, transparent), transparent 70%),
-    radial-gradient(80rem 34rem at 55% 114%, color-mix(in srgb, var(--sky-glow-b) 46%, transparent), transparent 72%),
+    radial-gradient(60rem 40rem at 10% -10%, color-mix(in srgb, var(--sky-glow-a) 50%, transparent), transparent 70%),
+    radial-gradient(52rem 36rem at 94% 4%, color-mix(in srgb, var(--sky-glow-c) 36%, transparent), transparent 70%),
+    radial-gradient(80rem 34rem at 55% 114%, color-mix(in srgb, var(--sky-glow-b) 40%, transparent), transparent 72%),
     linear-gradient(to bottom, var(--sky-top), var(--paper) 64%);
 }
 /* two slow clouds of nebula light drifting behind the stars */
 .cosmos-sky::before, .cosmos-sky::after {
-  content: ''; position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.5; will-change: transform;
+  content: ''; position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.45; will-change: transform;
 }
 .cosmos-sky::before {
   width: 38rem; height: 24rem; left: -8rem; top: 24%;
@@ -287,22 +347,36 @@ html.scene-grab, html.scene-grab * { cursor: grabbing !important; user-select: n
 @keyframes nebula-b { to { transform: translate3d(-16rem, 5rem, 0) scale(1.2); } }
 .cosmos canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* The sparkles that follow the mouse (components/SparkleTrail.tsx) */
+/* The sparkles that follow the mouse on the landing page (components/SparkleTrail.tsx) */
 .sparkle-layer { position: fixed; inset: 0; z-index: 9990; pointer-events: none; width: 100%; height: 100%; }
 
-/* The logo's little star: it breathes slowly */
-@keyframes logo-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.95; } 50% { transform: scale(0.72) rotate(45deg); opacity: 0.6; } }
-.logo-star { color: var(--logo-star); animation: logo-twinkle 4.6s ease-in-out infinite; transform-origin: center; }
-a:hover > .logo-star, a:focus-visible > .logo-star { animation-duration: 1.4s; }
+/* The logo's mark: a small gold star that turns slowly */
+@keyframes logo-turn { to { transform: rotate(360deg); } }
+.logo-star { color: var(--logo-star); animation: logo-turn 24s linear infinite; transform-origin: center; }
+a:hover > .logo-star, a:focus-visible > .logo-star, a:hover .logo-star { animation-duration: 3s; }
 
-/* The app screens sit straight on the cosmos */
+/* The app screens sit straight on the ground */
 .app-bg { background: transparent; }
 
 /* A page easing in when the route changes */
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.page-in { animation: page-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.page-in { animation: page-in 0.7s var(--ease-out-expo) both; }
 /* ...but not while the page-switch veil still covers it: the entrance starts as the veil lifts (components/RouteStage.tsx) */
 html[data-veil='in'] .page-in, html[data-veil='hold'] .page-in { animation-play-state: paused; }
+
+/*
+ * Landing page header: it floats over the night scene, so it gets a soft dark band that fades out below itself.
+ */
+.header-band { isolation: isolate; }
+.header-band::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: 0 0 -2.5rem 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 92%, transparent) 30%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
 
 /*
  * The page-switch veil (components/RouteStage.tsx). It is the colour of the sky with a soft glow in the middle and a small
@@ -312,7 +386,7 @@ html[data-veil='in'] .page-in, html[data-veil='hold'] .page-in { animation-play-
 .veil {
   position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center;
   visibility: hidden; opacity: 0; pointer-events: none;
-  background: radial-gradient(ellipse 60% 55% at 50% 46%, color-mix(in srgb, var(--accent) 20%, var(--paper)), var(--paper) 72%);
+  background: var(--paper);
 }
 .veil[data-state='in'] { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.23s cubic-bezier(0.3, 0, 0.4, 1); }
 .veil[data-state='hold'] { visibility: visible; opacity: 1; pointer-events: auto; }
@@ -359,16 +433,31 @@ html[data-veil='in'] .page-in, html[data-veil='hold'] .page-in { animation-play-
 @media (prefers-reduced-motion: reduce) { .skip-button { animation: none; } .skip-button svg { transition: none; } }
 
 /* The landing page's headline, header and so on wait out of sight until the intro lifts (pages/Landing.tsx) */
-.intro-hold .header-band, .intro-hold .hero-panel, .intro-hold .hero-kicker, .intro-hold .hero-title, .intro-hold .hero-sub,
-.intro-hold .hero-cta, .intro-hold .hero-fine, .intro-hold .scroll-badge { opacity: 0; }
+.intro-hold .header-band, .intro-hold .hero-title, .intro-hold .hero-sub, .intro-hold .hero-cta, .intro-hold .hero-meta,
+.intro-hold .hero-hold { opacity: 0; }
+/* the headline waits, unseen, until its star-dot drawing starts */
+.gen-wait { opacity: 0; }
 
 /* A soft band of light sweeping down a photo while it is being read */
 @keyframes scan-sweep { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 .scan::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to bottom, transparent 42%, color-mix(in srgb, var(--accent) 38%, transparent) 50%, transparent 58%);
-  animation: scan-sweep 2.4s ease-in-out infinite;
+  animation: scan-sweep 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
+
+/* A star that twinkles (constellations in the app) */
+@keyframes twinkle { 0%, 100% { opacity: 0.95; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
+.twinkle { animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* A placeholder line of text that shimmers while words are being written */
+@keyframes shimmer { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.shimmer { animation: shimmer 1.8s ease-in-out infinite; }
+
+/* The scroll cue under the hero: a short gold thread running down a hairline */
+
+/* The reader's card in the corridor waits unwritten until the camera reaches it (HowItWorks). */
+.how-pinned .rc-in { opacity: 0; }
 
 /* Sound bars + marquee */
 @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 18px; } }
@@ -376,7 +465,7 @@ html[data-veil='in'] .page-in, html[data-veil='hold'] .page-in { animation-play-
 /* the sound button while the music waits for the first click, key press or tap: it breathes softly */
 @keyframes eq-wait { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 .eq-wait { animation: eq-wait 2.4s ease-in-out infinite; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes marquee { to { translate: -50% 0; } }
 .marquee { animation: marquee 35s linear infinite; }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .spin-slow { animation: spin-slow 16s linear infinite; }
@@ -395,7 +484,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eq-bar, .eq-wait, .marquee, .spin-slow, .page-in, .scan::after, .logo-star, .cosmos-sky::before, .cosmos-sky::after { animation: none; }
+  .eq-bar, .eq-wait, .marquee, .spin-slow, .page-in, .scan::after, .logo-star, .grain, .shimmer, .twinkle, .cosmos-sky::before, .cosmos-sky::after { animation: none; }
   /* the star still shows while the next page is fetched, but it holds still and the veil does not fade */
   .veil-star, .veil-orbit { animation: none; }
   .veil, .veil .veil-mark { transition: none !important; }
@@ -464,3 +553,13 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
   text-align: center;
   max-width: 100%;
 }
+
+/* the title screen's mist and motes (see Hero.tsx) */
+.mist { background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-ink) 14%, transparent), transparent); animation: mist-drift 22s ease-in-out infinite alternate; }
+.mist-b { animation-duration: 28s; animation-direction: alternate-reverse; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-ink) 14%, transparent), transparent); }
+@keyframes mist-drift { from { transform: translate3d(-4%, 2%, 0); } to { transform: translate3d(8%, -4%, 0); } }
+.mote { opacity: 0; box-shadow: 0 0 10px var(--gold-ink); animation: mote-float 12s ease-in-out infinite; }
+@keyframes mote-float { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 20% { opacity: 0.85; } 80% { opacity: 0.5; } 100% { opacity: 0; transform: translate3d(14px, -140px, 0); } }
+@media (prefers-reduced-motion: reduce) { .mist { animation: none; } .mote { animation: none; opacity: 0.4; } }
+
+

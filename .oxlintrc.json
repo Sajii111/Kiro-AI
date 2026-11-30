@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc"],
+  // third-party code copied in unchanged (transitions.dev); it is kept as published, not linted
+  "ignorePatterns": ["src/vendor/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
@@ -8,7 +10,7 @@
   "overrides": [
     {
       // Three.js objects are meant to be changed inside useFrame/useMemo; the "no mutation" rule is for plain React state.
-      "files": ["src/landing/scene/**"],
+      "files": ["src/landing/scene/**", "src/landing/night/**"],
       "rules": { "react/immutability": "off" }
     }
   ]

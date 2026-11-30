@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { rng } from '../lib/rand'
+import { scrollVel } from '../lib/smoothScroll'
+import { night } from '../landing/night/state'
 
 // The sky behind every page: a gradient (in CSS, see .cosmos in index.css) with stars drawn on a canvas on top.
 //
@@ -111,7 +113,7 @@ export default function Cosmos() {
       for (const s of stars) {
         const tw = reduced ? 0.8 : 0.55 + 0.45 * Math.sin(t * s.speed + s.phase)
         let x = s.x * W + (reduced ? 0 : pointer.nx * 16 * s.z)
-        let y = s.y * H - (reduced ? 0 : scroll * 0.045 * s.z) + (reduced ? 0 : pointer.ny * 10 * s.z)
+        let y = s.y * H - (reduced ? 0 : scroll * (calm.current ? 0.045 : 0.12) * s.z) + (reduced ? 0 : pointer.ny * 10 * s.z)
         y = ((y % H) + H) % H
         let alpha = s.a * tw * base
         let r = s.r
@@ -132,7 +134,18 @@ export default function Cosmos() {
 
         ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
         ctx.fillStyle = s.warm ? colour.warm : colour.star
-        if (s.sparkle && r > 0.9) {
+        // on the landing page, a fast scroll stretches the stars into streaks, like a jump to light speed
+        const tame = night.reel && night.p > 0.02 && night.p < 0.98 ? 0.3 : 1 // the film already moves the camera: the sky only hints at it
+        const streak = calm.current || reduced ? 0 : Math.max(-60, Math.min(60, scrollVel.value * 2.2 * s.z * tame))
+        if (Math.abs(streak) > 2) {
+          ctx.strokeStyle = ctx.fillStyle
+          ctx.lineWidth = r * 1.4
+          ctx.lineCap = 'round'
+          ctx.beginPath()
+          ctx.moveTo(x, y)
+          ctx.lineTo(x, y + streak)
+          ctx.stroke()
+        } else if (s.sparkle && r > 0.9) {
           sparkle(ctx, x, y, r * (3.4 + (reduced ? 0 : tw * 2.6)))
         } else {
           ctx.beginPath()

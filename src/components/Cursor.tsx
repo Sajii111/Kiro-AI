@@ -39,7 +39,9 @@ export default function Cursor() {
       const el = e.target as Element
       if (!el.closest) return
       const typing = !!el.closest('input, textarea, [contenteditable="true"]')
-      const labelled = el.closest('[data-cursor-label]')
+      // the nearest label wins; an empty one switches the label off inside a labelled area (the hero's words, say)
+      const near = el.closest('[data-cursor-label]')
+      const labelled = near?.getAttribute('data-cursor-label') ? near : null
       const hot = !typing && (!!labelled || !!el.closest('a, button, [data-cursor]'))
       r.classList.toggle('is-hover', hot)
       gsap.to(r, { scale: labelled ? 2.5 : hot ? 1.9 : 1, duration: 0.35, ease: 'power3.out' })

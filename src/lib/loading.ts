@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { API_URL, USE_MOCK } from '../config'
 
-// Real loading progress for the intro gate: fonts, the 3D scene and (when a backend is configured)
+// Real loading progress for the preloader: fonts, the 3D scene and (when a backend is configured)
 // a wake-up ping to the API so a sleeping free host is already warm by the time someone enters.
 
 type Task = 'fonts' | 'scene' | 'api'
@@ -40,9 +40,9 @@ export function startPreload() {
 
   // fonts
   const fontJobs = [
-    document.fonts.load('400 1em "DM Sans Variable"'),
-    document.fonts.load('400 1em "Fraunces Variable"'),
-    document.fonts.load('italic 400 1em "Fraunces Variable"'),
+    document.fonts.load('400 1em "Hanken Grotesk Variable"'),
+    document.fonts.load('200 1em "Antonio Variable"'),
+    document.fonts.load('400 1em "JetBrains Mono Variable"'),
   ]
   Promise.allSettled(fontJobs).then(() => setLoad('fonts', 1))
 
