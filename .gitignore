@@ -34,12 +34,6 @@ __pycache__/
 backend/.venv/
 
 # Secrets and downloads: only the folder notes are kept in Git
-.env
-.env.*
-!.env.example
-backend/.env
-backend/secrets/*
-!backend/secrets/.gitkeep
 backend/models/*
 !backend/models/.gitkeep
 test-photos/
