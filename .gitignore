@@ -34,8 +34,6 @@ __pycache__/
 backend/.venv/
 
 # Secrets and downloads: only the folder notes are kept in Git
-backend/models/*
-!backend/models/.gitkeep
 test-photos/
 
 # What the check scripts write about the user's own photos, and the zip that package.py makes
