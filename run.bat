@@ -124,7 +124,7 @@ if not exist "backend\.venv\Scripts\python.exe" (
     pause
     exit /b 1
 )
-"backend\.venv\Scripts\python.exe" scripts\palm_evaluate.py %2 %3 %4 %5 %6 %7
+"backend\.venv\Scripts\python.exe" scripts\palm_evaluate.py %2 %3 %4 %5 %6 %7 %8 %9
 set "CODE=%errorlevel%"
 echo.
 pause
