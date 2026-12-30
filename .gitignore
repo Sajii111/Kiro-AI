@@ -34,6 +34,18 @@ __pycache__/
 backend/.venv/
 
 # Secrets and downloads: only the folder notes are kept in Git
+.env
+.env.*
+*.env
+!.env.example
+**/secrets/*
+!**/secrets/.gitkeep
+# Key files, wherever they end up (including the names Google gives its downloads)
+*service-account*.json
+*firebase-adminsdk*.json
+*.key
+*.pem
+*.p12
 test-photos/
 
 # What the check scripts write about the user's own photos, and the zip that package.py makes
